@@ -27,7 +27,7 @@ namespace headsetcontrol {
  */
 class CorsairVoidV2W : public CorsairDevice {
 public:
-    static constexpr std::array<uint16_t, 1> SUPPORTED_PRODUCT_IDS { 0x2a08 };
+    static constexpr std::array<uint16_t, 3> SUPPORTED_PRODUCT_IDS { 0x2a08, 0x0a41, 0x0a42 };
 
     std::vector<uint16_t> getProductIds() const override
     {
@@ -41,13 +41,19 @@ public:
 
     constexpr int getCapabilities() const override
     {
-        return B(CAP_SIDETONE) | B(CAP_BATTERY_STATUS);
+        return /*B(CAP_SIDETONE) |*/ B(CAP_BATTERY_STATUS);
     }
     // Override capability as this device needs the interface_id = 4
     constexpr capability_detail
     getCapabilityDetail(enum capabilities cap) const override
     {
         return { .usagepage = 0, .usageid = 0, .interface_id = 4 };
+        // switch (cap) {
+        // case CAP_BATTERY_STATUS:
+        //     return { .usagepage = 0xff42, .usageid = 0x0, .interface_id = 4 };
+        // default:
+        //     return HIDDevice::getCapabilityDetail(cap);
+        // }
     }
 
     Result<BatteryResult> getBattery(hid_device* device_handle) override
